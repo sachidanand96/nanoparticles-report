@@ -1,0 +1,183 @@
+document.addEventListener('DOMContentLoaded', () => {
+    // State Management
+    let reminders = [
+        {
+            id: '1',
+            name: 'Vitamin C',
+            dosage: '1 Tablet',
+            time: '08:00',
+            type: 'pill',
+            taken: false
+        },
+        {
+            id: '2',
+            name: 'Cough Syrup',
+            dosage: '10 ml',
+            time: '14:30',
+            type: 'syrup',
+            taken: false
+        }
+    ];
+
+    // DOM Elements
+    const currentDateEl = document.getElementById('current-date');
+    const remindersList = document.getElementById('reminders-list');
+    const emptyState = document.getElementById('empty-state');
+    const progressText = document.getElementById('progress-text');
+    const progressBar = document.getElementById('progress-bar');
+    
+    // Modal Elements
+    const addBtn = document.getElementById('add-btn');
+    const closeModalBtn = document.getElementById('close-modal');
+    const modal = document.getElementById('add-modal');
+    const addForm = document.getElementById('add-form');
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-msg');
+
+    // Initialize formatting
+    initDateFormatter();
+    renderReminders();
+    updateProgress();
+
+    // Event Listeners
+    addBtn.addEventListener('click', openModal);
+    closeModalBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if(e.target === modal) closeModal();
+    });
+    addForm.addEventListener('submit', handleAddReminder);
+
+    // Helpers
+    function initDateFormatter() {
+        const options = { weekday: 'long', month: 'long', day: 'numeric' };
+        const today = new Date();
+        currentDateEl.textContent = today.toLocaleDateString('en-US', options);
+    }
+
+    function getIconForType(type) {
+        switch(type) {
+            case 'pill': return 'fa-pills';
+            case 'syrup': return 'fa-prescription-bottle';
+            case 'injection': return 'fa-syringe';
+            default: return 'fa-capsules';
+        }
+    }
+
+    function formatTime(timeStr) {
+        // convert 24h to 12h
+        const [hours, minutes] = timeStr.split(':');
+        let h = parseInt(hours);
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12;
+        h = h ? h : 12; 
+        return `${h}:${minutes} ${ampm}`;
+    }
+
+    function showToast(message) {
+        toastMsg.textContent = message;
+        toast.classList.add('show');
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    // Core Logic
+    function renderReminders() {
+        remindersList.innerHTML = '';
+        
+        // Sort by time
+        reminders.sort((a, b) => a.time.localeCompare(b.time));
+
+        if (reminders.length === 0) {
+            emptyState.classList.add('active');
+        } else {
+            emptyState.classList.remove('active');
+            
+            reminders.forEach((reminder, index) => {
+                const card = document.createElement('div');
+                card.className = `reminder-card ${reminder.taken ? 'taken' : ''}`;
+                // Staggered animation delay
+                card.style.animationDelay = `${index * 0.1}s`;
+                
+                card.innerHTML = `
+                    <div class="icon-wrapper">
+                        <i class="fas ${getIconForType(reminder.type)}"></i>
+                    </div>
+                    <div class="reminder-info">
+                        <h4>${reminder.name}</h4>
+                        <p>${reminder.dosage}</p>
+                    </div>
+                    <div class="reminder-time">
+                        <span class="time-text">${formatTime(reminder.time)}</span>
+                        ${reminder.taken 
+                            ? `<button class="action-btn done" disabled><i class="fas fa-check"></i> Taken</button>`
+                            : `<button class="action-btn" onclick="markAsTaken('${reminder.id}')">Take Now</button>`
+                        }
+                    </div>
+                `;
+                remindersList.appendChild(card);
+            });
+        }
+        
+        updateProgress();
+    }
+
+    // Accessible globally for the inline onclick handler
+    window.markAsTaken = function(id) {
+        const index = reminders.findIndex(r => r.id === id);
+        if (index > -1) {
+            reminders[index].taken = true;
+            renderReminders();
+            showToast('Medicine taken successfully! ✨');
+        }
+    }
+
+    function updateProgress() {
+        const total = reminders.length;
+        const taken = reminders.filter(r => r.taken).length;
+        
+        progressText.textContent = `${taken}/${total} Medicines Taken`;
+        
+        const percentage = total === 0 ? 0 : (taken / total) * 100;
+        progressBar.style.width = `${percentage}%`;
+    }
+
+    function openModal() {
+        modal.classList.add('active');
+        // Reset form
+        addForm.reset();
+        
+        // Set default time to current hour + 1
+        const now = new Date();
+        now.setHours(now.getHours() + 1);
+        now.setMinutes(0);
+        document.getElementById('med-time').value = now.toTimeString().slice(0, 5);
+    }
+
+    function closeModal() {
+        modal.classList.remove('active');
+    }
+
+    function handleAddReminder(e) {
+        e.preventDefault();
+        
+        const name = document.getElementById('med-name').value;
+        const dosage = document.getElementById('med-dosage').value;
+        const time = document.getElementById('med-time').value;
+        const type = document.querySelector('input[name="med-type"]:checked').value;
+        
+        const newReminder = {
+            id: Date.now().toString(),
+            name,
+            dosage,
+            time,
+            type,
+            taken: false
+        };
+        
+        reminders.push(newReminder);
+        renderReminders();
+        closeModal();
+        showToast('New reminder added! 💊');
+    }
+});
