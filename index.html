@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthCare Medicine Reminder</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Glass Card */
+.container {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(15px);
+    padding: 30px;
+    border-radius: 20px;
+    width: 400px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    color: white;
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 20px;
+}
+
+input, button {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+}
+
+input {
+    background: rgba(255,255,255,0.8);
+}
+
+button {
+    background: #ff6b6b;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #ff3b3b;
+    transform: scale(1.05);
+}
+
+.reminder-list {
+    margin-top: 20px;
+    text-align: left;
+}
+
+.reminder-item {
+    background: rgba(255,255,255,0.3);
+    padding: 10px;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>💊 Medicine Reminder</h1>
+
+    <input type="text" id="medicineName" placeholder="Enter Medicine Name">
+    <input type="time" id="medicineTime">
+    <button onclick="addReminder()">Add Reminder</button>
+
+    <div class="reminder-list" id="reminderList"></div>
+    <button onclick="fetchServerData()" style="margin-top:12px;background:#4CAF50">Fetch Server Data</button>
+    <pre id="serverOutput" style="text-align:left;margin-top:12px;background:rgba(0,0,0,0.2);padding:10px;border-radius:8px;max-height:140px;overflow:auto;"></pre>
+</div>
+
+<audio id="alarmSound" src="https://www.soundjay.com/buttons/sounds/beep-07.mp3"></audio>
+
+<script>
+let reminders = [];
+
+function addReminder() {
+    const name = document.getElementById("medicineName").value;
+    const time = document.getElementById("medicineTime").value;
+
+    if(name === "" || time === "") {
+        alert("Please enter all details!");
+        return;
+    }
+
+    reminders.push({name, time});
+    displayReminders();
+}
+
+function displayReminders() {
+    const list = document.getElementById("reminderList");
+    list.innerHTML = "";
+
+    reminders.forEach(reminder => {
+        const div = document.createElement("div");
+        div.className = "reminder-item";
+        div.innerHTML = `<strong>${reminder.name}</strong> - ${reminder.time}`;
+        list.appendChild(div);
+    });
+}
+
+setInterval(() => {
+    const now = new Date();
+    const currentTime = now.toTimeString().slice(0,5);
+
+    reminders.forEach(reminder => {
+        if(reminder.time === currentTime) {
+            document.getElementById("alarmSound").play();
+            alert("Time to take " + reminder.name + " 💊");
+        }
+    });
+}, 1000);
+
+async function fetchServerData() {
+    try {
+        const res = await fetch('/api/data');
+        const data = await res.json();
+        document.getElementById('serverOutput').textContent = JSON.stringify(data, null, 2);
+    } catch (err) {
+        document.getElementById('serverOutput').textContent = 'Error: ' + err;
+    }
+}
+
+// auto-fetch once on load
+fetchServerData();
+</script>
+
+</body>
+</html>
