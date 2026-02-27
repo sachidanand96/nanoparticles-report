@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediMind - Smart Medicine Reminder</title>
+    <meta name="description" content="A beautiful and intuitive medicine reminder application for healthtech projects.">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="user-greeting">
+                    <h1>Hello, Health Hero 👋</h1>
+                    <p id="current-date">Today's Schedule</p>
+                </div>
+                <div class="profile-pic">
+                    <img src="https://ui-avatars.com/api/?name=Health+Hero&background=2DD4BF&color=fff&size=128" alt="Profile">
+                </div>
+            </div>
+            
+            <!-- Daily Progress -->
+            <div class="progress-card glass-panel">
+                <div class="progress-info">
+                    <h2>Daily Progress</h2>
+                    <span id="progress-text">0/0 Medicines Taken</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content (Reminders List) -->
+        <main class="reminders-section">
+            <div class="section-header">
+                <h3>Upcoming Medicines</h3>
+                <button class="filter-btn"><i class="fas fa-sliders-h"></i></button>
+            </div>
+            
+            <div class="reminders-list" id="reminders-list">
+                <!-- Reminder items will be dynamically injected here by JS -->
+            </div>
+            
+            <!-- Empty State -->
+            <div class="empty-state" id="empty-state">
+                <div class="empty-icon-wrapper">
+                    <i class="fas fa-pills glass-icon"></i>
+                </div>
+                <h3>No medicines scheduled</h3>
+                <p>You're all caught up for now! Add a new reminder below.</p>
+            </div>
+        </main>
+
+        <!-- Floating Action Button -->
+        <button class="fab" id="add-btn" aria-label="Add Reminder">
+            <i class="fas fa-plus"></i>
+        </button>
+
+        <!-- Add Reminder Modal (Hidden by default) -->
+        <div class="modal-overlay" id="add-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Add New Medicine</h2>
+                    <button class="close-btn" id="close-modal"><i class="fas fa-times"></i></button>
+                </div>
+                <form id="add-form">
+                    <div class="form-group">
+                        <label for="med-name">Medicine Name</label>
+                        <input type="text" id="med-name" placeholder="e.g. Paracetamol" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="med-dosage">Dosage</label>
+                            <input type="text" id="med-dosage" placeholder="e.g. 1 Pill" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="med-time">Time</label>
+                            <input type="time" id="med-time" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Medicine Type</label>
+                        <div class="type-selector">
+                            <label class="type-option">
+                                <input type="radio" name="med-type" value="pill" checked>
+                                <div class="type-card">
+                                    <i class="fas fa-pills"></i>
+                                    <span>Pill</span>
+                                </div>
+                            </label>
+                            <label class="type-option">
+                                <input type="radio" name="med-type" value="syrup">
+                                <div class="type-card">
+                                    <i class="fas fa-prescription-bottle"></i>
+                                    <span>Syrup</span>
+                                </div>
+                            </label>
+                            <label class="type-option">
+                                <input type="radio" name="med-type" value="injection">
+                                <div class="type-card">
+                                    <i class="fas fa-syringe"></i>
+                                    <span>Injection</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Save Reminder</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Success Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-msg">Action successful!</span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
